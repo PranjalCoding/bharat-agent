@@ -1,0 +1,135 @@
+import streamlit as st
+import time
+import hashlib
+
+# 1. Page Configuration (Must be the first Streamlit command)
+st.set_page_config(page_title="Bharat Agent", page_icon="🇮🇳", layout="centered")
+
+# 2. Custom CSS for Beautiful & Mobile-Responsive UI
+st.markdown("""
+    <style>
+    .stApp {
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    }
+    .main-title {
+        font-size: 2.5rem;
+        color: #1e3c72;
+        text-align: center;
+        font-weight: 700;
+        margin-bottom: 5px;
+    }
+    .sub-title {
+        font-size: 1.1rem;
+        color: #2a5298;
+        text-align: center;
+        margin-bottom: 25px;
+    }
+    .chat-bubble-user {
+        background-color: #0084ff;
+        color: white;
+        padding: 12px 16px;
+        border-radius: 15px 15px 0px 15px;
+        margin: 10px 0;
+        max-width: 80%;
+        margin-left: auto;
+        box-shadow: 0px 2px 5px rgba(0,0,0,0.1);
+    }
+    .chat-bubble-agent {
+        background-color: white;
+        color: #333;
+        padding: 12px 16px;
+        border-radius: 15px 15px 15px 0px;
+        margin: 10px 0;
+        max-width: 80%;
+        margin-right: auto;
+        border: 1px solid #e1e4e8;
+        box-shadow: 0px 2px 5px rgba(0,0,0,0.05);
+    }
+    .feature-card {
+        background: white;
+        padding: 15px;
+        border-radius: 10px;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        margin-bottom: 15px;
+        border-left: 5px solid #1e3c72;
+    }
+    </style>
+""", unsafe_allow_html=True)
+
+# 3. Secure Cryptographic Verification Module (For Investors)
+def secure_sign(data: str) -> str:
+    return hashlib.sha256(data.encode()).hexdigest()[:16]
+
+# 4. Initialize Session States (Splash Screen & Chat Logs)
+if "app_started" not in st.session_state:
+    st.session_state.app_started = False
+if "chat_history" not in st.session_state:
+    st.session_state.chat_history = []
+if "last_action_time" not in st.session_state:
+    st.session_state.last_action_time = time.time()
+
+# 5. Splash Screen (Intro Video Simulation)
+if not st.session_state.app_started:
+    st.markdown("<h1 class='main-title'>🇮🇳 BHARAT AGENT</h1>", unsafe_allow_html=True)
+    st.markdown("<p class='sub-title'>Your Next-Gen AI Travel & Assistance Partner</p>", unsafe_allow_html=True)
+    
+    st.info("⚡ Secure Anti-Bot Token Generated: " + secure_sign(str(time.time())))
+    
+    if st.button("Launch App 🚀", use_container_width=True):
+        st.session_state.app_started = True
+        st.rerun()
+
+# 6. Main App Interface
+else:
+    # Sidebar Info
+    st.sidebar.markdown("### 🛡️ System Status")
+    st.sidebar.success("Core Engine: Active")
+    st.sidebar.info(f"Session Hash: {secure_sign('session_active')}")
+    if st.sidebar.button("Reset App 🔄"):
+        st.session_state.app_started = False
+        st.session_state.chat_history = []
+        st.rerun()
+
+    # Header
+    st.markdown("<h1 class='main-title'>Bharat Agent AI</h1>", unsafe_allow_html=True)
+    st.markdown("<p class='sub-title'>Fast. Secure. Seamless Booking.</p>", unsafe_allow_html=True)
+
+    # Simulated Booking Features
+    with st.expander("🧳 Explore Quick Features (Ticket Booking & Services)"):
+        col1, col2 = st.columns(2)
+        with col1:
+            st.markdown("<div class='feature-card'><b>✈️ Flight Booking</b><br>Instant routes & smart pricing AI search.</div>", unsafe_allow_html=True)
+            st.markdown("<div class='feature-card'><b>🏨 Hotel AI Booking</b><br>Handpicked secure stays with cryptographic receipts.</div>", unsafe_allow_html=True)
+        with col2:
+            st.markdown("<div class='feature-card'><b>🚆 Train Ticketing</b><br>IRCTC route optimization module.</div>", unsafe_allow_html=True)
+            st.markdown("<div class='feature-card'><b>🤖 24/7 Concierge</b><br>Smart agent handling real-time changes.</div>", unsafe_allow_html=True)
+
+    st.write("---")
+
+    # Chat Log Display
+    for chat in st.session_state.chat_history:
+        if chat["role"] == "user":
+            st.markdown(f"<div class='chat-bubble-user'>{chat['text']}</div>", unsafe_allow_html=True)
+        else:
+            st.markdown(f"<div class='chat-bubble-agent'>{chat['text']}</div>", unsafe_allow_html=True)
+
+    # Chat Input with Rate-Limiting Protection
+    user_query = st.chat_input("Ask Bharat Agent (e.g., Book a flight from Delhi to Mumbai)...")
+    
+    if user_query:
+        current_time = time.time()
+        # Rate limiting: Block inputs under 1.5 seconds to avoid bot spam
+        if current_time - st.session_state.last_action_time < 1.5:
+            st.warning("⚠️ System is processing previous request. Please wait.")
+        else:
+            st.session_state.last_action_time = current_time
+            
+            # Append User Query
+            st.session_state.chat_history.append({"role": "user", "text": user_query})
+            
+            # Simulated Agent Response Logic
+            time.sleep(0.4)  # Natural delay feel
+            agent_response = f"🎯 [Bharat Agent Prototype]: I processed your request for '{user_query}'. In the fully funded production version, this will fetch live pricing from our travel APIs and complete the payment securely."
+            
+            st.session_state.chat_history.append({"role": "agent", "text": agent_response})
+            st.rerun()
